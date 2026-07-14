@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Hope's Training Plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #F4F5F7; font-family: 'Roboto', sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script type="text/babel">
+const { useState } = React;
+
+const focusColors = {
+  Glutes:      { text: "#BE123C", bg: "#FFF1F2", border: "#FECDD3" },
+  Legs:        { text: "#BE123C", bg: "#FFF1F2", border: "#FECDD3" },
+  Abs:         { text: "#0D9488", bg: "#F0FDFA", border: "#99F6E4" },
+  Arms:        { text: "#6D28D9", bg: "#F5F3FF", border: "#DDD6FE" },
+  Shoulders:   { text: "#BE185D", bg: "#FDF2F8", border: "#FBCFE8" },
+  "Full Body": { text: "#B45309", bg: "#FFFBEB", border: "#FDE68A" },
+};
+
+const VIDEO_LINKS = {
+  "Goblet Squat":               "https://www.youtube.com/watch?v=BR4tlEE_A98",
+  "Romanian Deadlift":          "https://www.youtube.com/watch?v=uUjqvxEWcbo",
+  "DB Romanian Deadlift":       "https://www.youtube.com/watch?v=uUjqvxEWcbo",
+  "Reverse Lunge":              "https://www.youtube.com/watch?v=GcYirgCLhnI",
+  "DB Glute Bridge":            "https://www.youtube.com/watch?v=E6VLOEz7tWE",
+  "DB Hip Thrust":              "https://www.youtube.com/watch?v=29OfN4ztW_g",
+  "Plank":                      "https://www.youtube.com/watch?v=YCWAMAmKe3E",
+  "Bicycle Crunch":             "https://www.youtube.com/watch?v=_O1viJT82S8",
+  "DB Shoulder Press":          "https://www.youtube.com/watch?v=vlFGTI5JzjI",
+  "DB Bicep Curl":              "https://www.youtube.com/watch?v=Jfp4b5Olc7A",
+  "Overhead Tricep Extension":  "https://www.youtube.com/watch?v=X-iV-cG8cYs",
+  "DB Lateral Raise":           "https://www.youtube.com/watch?v=nnH63icHYXY",
+  "DB Rear Delt Raise":         "https://www.youtube.com/watch?v=GyhFsjrn7dw",
+  "DB Hammer Curl":             "https://www.youtube.com/watch?v=zC3nLlEvin4",
+  "Dead Bug":                   "https://www.youtube.com/watch?v=JrcoGEZn6L4",
+  "Leg Raise":                  "https://www.youtube.com/watch?v=S_AK2Qv8_q8",
+  "Sumo DB Squat":              "https://www.youtube.com/watch?v=pcY33kEoKZ4",
+  "Push-Up":                    "https://www.youtube.com/watch?v=kV7EMEKsEpw",
+  "DB Tricep Kickback":         "https://www.youtube.com/watch?v=6SS6K3lAwZ8",
+  "Russian Twist":              "https://www.youtube.com/watch?v=IJDOoVyVjhc",
+  "Bodyweight Squat":           "https://www.youtube.com/watch?v=BR4tlEE_A98",
+  "Bodyweight Glute Bridge":    "https://www.youtube.com/watch?v=E6VLOEz7tWE",
+};
+
+const VERSES = {
+  "Goblet Squat":              { text: "I can do all things through Christ who strengthens me.", ref: "Philippians 4:13" },
+  "Romanian Deadlift":         { text: "Be strong and courageous. Do not be afraid; do not be discouraged.", ref: "Joshua 1:9" },
+  "DB Romanian Deadlift":      { text: "Trust in the Lord with all your heart and lean not on your own understanding.", ref: "Proverbs 3:5" },
+  "Reverse Lunge":             { text: "Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.", ref: "Galatians 6:9" },
+  "DB Glute Bridge":           { text: "The Lord is my strength and my shield; my heart trusts in him, and he helps me.", ref: "Psalm 28:7" },
+  "DB Hip Thrust":             { text: "She is energetic and strong, a hard worker.", ref: "Proverbs 31:17" },
+  "Plank":                     { text: "Stand firm. Let nothing move you. Always give yourself fully to the work of the Lord.", ref: "1 Corinthians 15:58" },
+  "Bicycle Crunch":            { text: "Do you not know that your body is a temple of the Holy Spirit who is in you?", ref: "1 Corinthians 6:19" },
+  "DB Shoulder Press":         { text: "He gives strength to the weary and increases the power of the weak.", ref: "Isaiah 40:29" },
+  "DB Bicep Curl":             { text: "The Lord gives strength to his people; the Lord blesses his people with peace.", ref: "Psalm 29:11" },
+  "Overhead Tricep Extension": { text: "Whatever you do, work at it with all your heart, as working for the Lord, not for human masters.", ref: "Colossians 3:23" },
+  "DB Lateral Raise":          { text: "Those who hope in the Lord will renew their strength. They will soar on wings like eagles.", ref: "Isaiah 40:31" },
+  "DB Rear Delt Raise":        { text: "Lift up your hands in the sanctuary and praise the Lord.", ref: "Psalm 134:2" },
+  "DB Hammer Curl":            { text: "I press on toward the goal to win the prize for which God has called me heavenward.", ref: "Philippians 3:14" },
+  "Dead Bug":                  { text: "Be still, and know that I am God.", ref: "Psalm 46:10" },
+  "Leg Raise":                 { text: "Rise up; take courage and do it.", ref: "Ezra 10:4" },
+  "Sumo DB Squat":             { text: "She is clothed with strength and dignity, and she laughs without fear of the future.", ref: "Proverbs 31:25" },
+  "Push-Up":                   { text: "Be on your guard; stand firm in the faith; be courageous; be strong.", ref: "1 Corinthians 16:13" },
+  "DB Tricep Kickback":        { text: "I press on to take hold of that for which Christ Jesus took hold of me.", ref: "Philippians 3:12" },
+  "Russian Twist":             { text: "With God we will gain the victory, and he will trample down our enemies.", ref: "Psalm 60:12" },
+  "Bodyweight Squat":          { text: "Even youths grow tired and weary, but those who hope in the Lord will renew their strength.", ref: "Isaiah 40:30–31" },
+  "Bodyweight Glute Bridge":   { text: "For we are God's handiwork, created in Christ Jesus to do good works.", ref: "Ephesians 2:10" },
+};
+
+const trainingPlan = [
+  {
+    id: 1, day: "Day 1", label: "Glutes + Core", optional: false,
+    focus: ["Glutes", "Legs", "Abs"],
+    goal: "Lower body compound focus. Squats and hip hinges are the most effective dumbbell movements for building and shaping the glutes.",
+    items: [
+      { type: "exercise", name: "Goblet Squat", tag: "DUMBBELL", sets: 3, reps: "12", rest: "50s",
+        note: "Hold one DB at chest. Squat deep, drive knees out, push through heels to stand." },
+      { type: "exercise", name: "Romanian Deadlift", tag: "DUMBBELL", sets: 3, reps: "12", rest: "50s",
+        note: "Hinge at hips, soft knee bend. Feel hamstring stretch at bottom — squeeze glutes hard at top." },
+      { type: "exercise", name: "Reverse Lunge", tag: "DUMBBELL", sets: 2, reps: "10 each leg", rest: "50s",
+        note: "Step back and lower rear knee toward floor. Front knee stays directly above ankle." },
+      { type: "exercise", name: "DB Glute Bridge", tag: "DUMBBELL", sets: 3, reps: "15", rest: "45s",
+        note: "DB rested on hips. Drive hips straight up — hold 1 second at top." },
+      { type: "abs", exercises: [
+        { name: "Plank", sets: 2, reps: "30s hold" },
+        { name: "Bicycle Crunch", sets: 2, reps: "15 each side" },
+      ]},
+    ],
+  },
+  {
+    id: 2, day: "Day 2", label: "Arms + Shoulders", optional: false,
+    focus: ["Arms", "Shoulders", "Abs"],
+    goal: "Upper body definition. Shoulder width and bicep/tricep volume create the toned arm look — both are needed, not one or the other.",
+    items: [
+      { type: "exercise", name: "DB Shoulder Press", tag: "DUMBBELL", sets: 3, reps: "12", rest: "45s",
+        note: "Seated or standing. Press straight up — don't let elbows flare wide." },
+      { type: "exercise", name: "DB Bicep Curl", tag: "DUMBBELL", sets: 2, reps: "12", rest: "45s",
+        note: "Lower the weight slowly over 2 seconds. The descent builds the muscle." },
+      { type: "exercise", name: "Overhead Tricep Extension", tag: "DUMBBELL", sets: 2, reps: "12", rest: "45s",
+        note: "Both hands on one DB overhead. Keep elbows pointed forward, not flaring out." },
+      { type: "superset", sets: 2, rest: "45s",
+        note: "A superset means doing exercise A and exercise B back-to-back with no rest between them. Once you finish both, then rest for 45s before repeating. This saves time and keeps intensity high.",
+        exercises: [
+        { name: "DB Lateral Raise", reps: "12" },
+        { name: "DB Rear Delt Raise", reps: "12" },
+      ]},
+      { type: "exercise", name: "DB Hammer Curl", tag: "DUMBBELL", sets: 2, reps: "12", rest: "45s",
+        note: "Palms facing each other throughout. Adds thickness between the bicep and elbow." },
+      { type: "abs", exercises: [
+        { name: "Dead Bug", sets: 2, reps: "10 each side" },
+        { name: "Leg Raise", sets: 2, reps: "12" },
+      ]},
+    ],
+  },
+  {
+    id: 3, day: "Day 3", label: "Full Body", optional: false,
+    focus: ["Glutes", "Arms", "Abs"],
+    goal: "Second hit on every priority area. Compound-isolation pairings maximize muscle engagement and keep every minute of the 20-min window productive.",
+    items: [
+      { type: "exercise", name: "Sumo DB Squat", tag: "DUMBBELL", sets: 3, reps: "12", rest: "45s",
+        note: "Wide stance, toes out. DB hangs between legs. Targets inner glutes and inner thighs." },
+      { type: "superset", sets: 2, rest: "45s", exercises: [
+        { name: "Reverse Lunge", reps: "10 each leg" },
+        { name: "DB Bicep Curl", reps: "12" },
+      ]},
+      { type: "exercise", name: "Push-Up", tag: "BODYWEIGHT", sets: 2, reps: "8–10", rest: "45s",
+        note: "Knee push-ups are fine. Keep core tight and lower chest to floor each rep." },
+      { type: "exercise", name: "DB Tricep Kickback", tag: "DUMBBELL", sets: 2, reps: "12", rest: "45s",
+        note: "Hinge forward, upper arm parallel to floor. Extend fully — squeeze at the top." },
+      { type: "exercise", name: "DB Hip Thrust", tag: "DUMBBELL", sets: 2, reps: "15", rest: "45s",
+        note: "Upper back on bench, DB on hips. Drive hips up and squeeze at top for 1 second." },
+      { type: "abs", exercises: [
+        { name: "Russian Twist", sets: 2, reps: "20 total" },
+        { name: "Plank", sets: 1, reps: "45s hold" },
+      ]},
+    ],
+  },
+  {
+    id: 4, day: "Day 4", label: "Active Day", optional: true,
+    focus: ["Full Body", "Abs"],
+    goal: "Optional. Lighter load, higher reps, 30s rest. Keeps metabolism elevated without stressing recovery from Days 1–3.",
+    items: [
+      { type: "exercise", name: "Bodyweight Squat", tag: "BODYWEIGHT", sets: 2, reps: "20", rest: "30s", note: null },
+      { type: "exercise", name: "DB Romanian Deadlift", tag: "DUMBBELL", sets: 2, reps: "15", rest: "40s",
+        note: "Use 50–60% of your normal weight. Prioritize feeling the movement, not the load." },
+      { type: "exercise", name: "DB Bicep Curl", tag: "DUMBBELL", sets: 2, reps: "15", rest: "40s", note: null },
+      { type: "exercise", name: "DB Lateral Raise", tag: "DUMBBELL", sets: 2, reps: "15", rest: "40s", note: null },
+      { type: "exercise", name: "Bodyweight Glute Bridge", tag: "BODYWEIGHT", sets: 2, reps: "20", rest: "30s",
+        note: "No dumbbell today. Higher reps, full squeeze at top of every rep." },
+      { type: "abs", exercises: [
+        { name: "Bicycle Crunch", sets: 2, reps: "20 total" },
+        { name: "Dead Bug", sets: 2, reps: "10 each side" },
+      ]},
+    ],
+  },
+];
+
+function VerseBlock({ name }) {
+  const v = VERSES[name];
+  if (!v) return null;
+  return (
+    <div className="verse-block">
+      <span className="verse-text">"{v.text}"</span>
+      <span className="verse-ref"> — {v.ref}</span>
+    </div>
+  );
+}
+
+function VideoLink({ name }) {
+  const url = VIDEO_LINKS[name];
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="video-link" onClick={e => e.stopPropagation()}>
+      ▶ Tutorial
+    </a>
+  );
+}
+
+function ExerciseRow({ item }) {
+  return (
+    <div className="ex-row">
+      <div className="ex-body">
+        <div className="ex-tag-row">
+          <span className={item.tag === "BODYWEIGHT" ? "tag-bw" : "tag-db"}>{item.tag}</span>
+        </div>
+        <div className="ex-name-row">
+          <span className="ex-name">{item.name}</span>
+          <VideoLink name={item.name} />
+        </div>
+        {item.note && <div className="ex-note">{item.note}</div>}
+        <VerseBlock name={item.name} />
+      </div>
+      <div className="ex-right">
+        <div className="ex-volume">
+          <span className="ex-sets">{item.sets}</span>
+          <span className="ex-x">×</span>
+          <span className="ex-reps">{item.reps}</span>
+        </div>
+        <div className="ex-rest">rest {item.rest}</div>
+      </div>
+    </div>
+  );
+}
+
+function SupersetRow({ item }) {
+  return (
+    <div className="ss-wrap">
+      <div className="ss-header">
+        <div className="ss-label"><span className="ss-pip" />SUPERSET</div>
+        <div className="ss-rounds">{item.sets} rounds</div>
+      </div>
+      {item.exercises.map((ex, i) => (
+        <div key={i} className="ss-ex-wrap">
+          <div className="ss-ex">
+            <span className="ss-letter">{i === 0 ? "A" : "B"}</span>
+            <span className="ss-ex-name">{ex.name}</span>
+            <VideoLink name={ex.name} />
+            <span className="ss-reps">{ex.reps}</span>
+          </div>
+          <div className="ss-verse-row"><VerseBlock name={ex.name} /></div>
+        </div>
+      ))}
+      {item.note && <div className="ss-coaching-note">{item.note}</div>}
+      <div className="ss-foot">↺ rest {item.rest} after each round</div>
+    </div>
+  );
+}
+
+function AbsBlock({ item }) {
+  return (
+    <div className="abs-wrap">
+      <div className="abs-header"><span className="abs-pip" />ABS FINISHER · 45s rest between sets</div>
+      {item.exercises.map((ex, i) => (
+        <div key={i} className="abs-ex-wrap">
+          <div className="abs-ex">
+            <div className="abs-ex-left">
+              <span className="abs-name">{ex.name}</span>
+              <VideoLink name={ex.name} />
+            </div>
+            <span className="abs-vol">{ex.sets}×{ex.reps}</span>
+          </div>
+          <div className="abs-verse-row"><VerseBlock name={ex.name} /></div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TreadmillBlock() {
+  return (
+    <div className="tm-wrap">
+      <div className="tm-header">
+        <div className="tm-label"><span className="tm-pip" />12-3-30 TREADMILL</div>
+        <div className="tm-duration">30 min</div>
+      </div>
+      <div className="tm-stats">
+        {[{ val: "12%", lbl: "Incline" }, { val: "3.0", lbl: "MPH" }, { val: "30", lbl: "Minutes" }].map(s => (
+          <div key={s.lbl} className="tm-stat">
+            <span className="tm-val">{s.val}</span>
+            <span className="tm-lbl">{s.lbl}</span>
+          </div>
+        ))}
+      </div>
+      <div className="tm-ramp">
+        <div className="tm-ramp-title">BEGINNER RAMP — build up to full protocol over 4 weeks</div>
+        <div className="tm-ramp-rows">
+          <div className="tm-ramp-row"><span className="tm-week">Weeks 1–2</span><span className="tm-detail">8% incline · 3.0 mph · 20 min</span></div>
+          <div className="tm-ramp-row"><span className="tm-week">Weeks 3–4</span><span className="tm-detail">10% incline · 3.0 mph · 25 min</span></div>
+          <div className="tm-ramp-row tm-target"><span className="tm-week">Week 5+</span><span className="tm-detail">12% incline · 3.0 mph · 30 min ✓ Full protocol</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function BeginnerPlan() {
+  const [activeDay, setActiveDay] = useState(0);
+  const day = trainingPlan[activeDay];
+
+  return (
+    <div className="wrap">
+      <style>{`
+        *, *::before, *::after {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+          -webkit-text-size-adjust: 100%;
+          text-size-adjust: 100%;
+        }
+
+        .wrap {
+          font-family: 'Roboto', sans-serif;
+          background: #F4F5F7;
+          min-height: 100vh;
+          min-height: -webkit-fill-available;
+          color: #111827;
+          max-width: 640px;
+          margin: 0 auto;
+          padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* HERO */
+        .hero {
+          background: #FFFFFF;
+          padding: 20px 20px 18px;
+          padding-top: calc(20px + env(safe-area-inset-top, 0px));
+          padding-left: calc(20px + env(safe-area-inset-left, 0px));
+          padding-right: calc(20px + env(safe-area-inset-right, 0px));
+          border-bottom: 1px solid #E5E7EB;
+        }
+        .hero-eyebrow {
+          font-family: 'Roboto', sans-serif;
+          font-size: 10px;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #E11D48;
+          margin-bottom: 8px;
+        }
+        .hero-sub {
+          font-size: 13px;
+          font-weight: 300;
+          color: #9CA3AF;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          margin-bottom: 2px;
+        }
+        .hero-title {
+          font-size: clamp(30px, 9vw, 40px);
+          font-weight: 900;
+          letter-spacing: -0.02em;
+          line-height: 1;
+          color: #111827;
+        }
+        .hero-title span { color: #E11D48; }
+        .stat-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 1px;
+          margin-top: 20px;
+          background: #E5E7EB;
+          border: 1px solid #E5E7EB;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .stat-cell { background: #F9FAFB; padding: 10px 12px; }
+        .stat-val {
+          font-family: 'Roboto', sans-serif;
+          font-size: 15px;
+          font-weight: 700;
+          color: #E11D48;
+          line-height: 1;
+        }
+        .stat-lbl {
+          font-size: 9px;
+          font-family: 'Roboto', sans-serif;
+          color: #9CA3AF;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          margin-top: 4px;
+        }
+
+        /* TABS */
+        .tabs {
+          display: flex;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          background: #FFFFFF;
+          border-bottom: 1px solid #E5E7EB;
+          padding: 0 12px;
+          padding-left: calc(12px + env(safe-area-inset-left, 0px));
+          padding-right: calc(12px + env(safe-area-inset-right, 0px));
+          position: -webkit-sticky;
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+        }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab {
+          flex-shrink: 0;
+          padding: 14px 18px 12px;
+          cursor: pointer;
+          border-bottom: 2px solid transparent;
+          transition: all 0.12s;
+          text-align: center;
+          min-height: 56px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          touch-action: manipulation;
+          user-select: none;
+          -webkit-user-select: none;
+        }
+        .tab.active { border-bottom-color: #E11D48; }
+        .tab:active { opacity: 0.7; }
+        .tab-label {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          color: #D1D5DB;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          transition: color 0.12s;
+        }
+        .tab.active .tab-label { color: #E11D48; }
+        .tab-name {
+          font-size: 13px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.03em;
+          color: #9CA3AF;
+          transition: color 0.12s;
+          margin-top: 2px;
+          white-space: nowrap;
+        }
+        .tab.active .tab-name { color: #111827; }
+        .optional-pip {
+          display: inline-block;
+          width: 5px; height: 5px;
+          border-radius: 50%;
+          background: #0D9488;
+          margin-left: 5px;
+          vertical-align: middle;
+          margin-bottom: 1px;
+        }
+
+        /* DAY HEADER */
+        .day-header {
+          background: #FFFFFF;
+          padding: 18px 20px 16px;
+          padding-left: calc(20px + env(safe-area-inset-left, 0px));
+          padding-right: calc(20px + env(safe-area-inset-right, 0px));
+          border-bottom: 1px solid #E5E7EB;
+          margin-bottom: 14px;
+        }
+        .day-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 6px;
+        }
+        .day-num-label {
+          font-family: 'Roboto', sans-serif;
+          font-size: 10px;
+          color: #9CA3AF;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+        }
+        .optional-badge {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          background: #F0FDFA;
+          color: #0D9488;
+          border: 1px solid #99F6E4;
+          padding: 2px 8px;
+          border-radius: 20px;
+        }
+        .day-title {
+          font-size: clamp(28px, 9vw, 40px);
+          font-weight: 900;
+          letter-spacing: -0.02em;
+          line-height: 1;
+          color: #111827;
+        }
+        .day-goal {
+          font-size: 12px;
+          font-weight: 400;
+          color: #6B7280;
+          margin-top: 10px;
+          line-height: 1.7;
+          padding-left: 12px;
+          border-left: 3px solid #FECDD3;
+        }
+        .focus-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 14px;
+        }
+        .chip {
+          font-size: 10px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          padding: 4px 10px;
+          border-radius: 20px;
+          font-family: 'Roboto', sans-serif;
+        }
+
+        /* EXERCISE LIST */
+        .ex-list {
+          padding: 0 16px;
+          padding-left: calc(16px + env(safe-area-inset-left, 0px));
+          padding-right: calc(16px + env(safe-area-inset-right, 0px));
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        .weights-note {
+          padding: 12px 14px;
+          background: #FFF1F2;
+          border: 1px solid #FECDD3;
+          border-radius: 10px;
+          font-size: 13px;
+          font-weight: 500;
+          color: #881337;
+          line-height: 1.65;
+        }
+
+        .ex-row {
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          background: #FFFFFF;
+          border: 1px solid #E5E7EB;
+          border-radius: 12px;
+          padding: 14px;
+          transition: border-color 0.12s, box-shadow 0.12s;
+        }
+        .ex-row:active {
+          border-color: #FDA4AF;
+          box-shadow: 0 1px 4px rgba(225,29,72,0.1);
+        }
+        .ex-body { flex: 1; min-width: 0; }
+        .ex-tag-row { margin-bottom: 5px; }
+        .tag-db {
+          font-family: 'Roboto', sans-serif;
+          font-size: 8px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          background: #FFF1F2;
+          color: #BE123C;
+          border: 1px solid #FECDD3;
+          padding: 2px 7px;
+          border-radius: 4px;
+        }
+        .tag-bw {
+          font-family: 'Roboto', sans-serif;
+          font-size: 8px;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          background: #F5F3FF;
+          color: #6D28D9;
+          border: 1px solid #DDD6FE;
+          padding: 2px 7px;
+          border-radius: 4px;
+        }
+        .ex-name-row {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 2px;
+        }
+        .ex-name {
+          font-size: 16px;
+          font-weight: 700;
+          color: #111827;
+          line-height: 1.3;
+        }
+        .video-link {
+          font-family: 'Roboto', sans-serif;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          color: #E11D48;
+          background: #FFF1F2;
+          border: 1px solid #FECDD3;
+          padding: 5px 12px;
+          border-radius: 20px;
+          text-decoration: none;
+          flex-shrink: 0;
+          transition: background 0.1s;
+          white-space: nowrap;
+          touch-action: manipulation;
+          display: inline-flex;
+          align-items: center;
+          min-height: 30px;
+        }
+        .video-link:active { background: #FFE4E6; }
+        .ex-note {
+          font-size: 13px;
+          font-weight: 400;
+          color: #9CA3AF;
+          margin-top: 5px;
+          line-height: 1.6;
+        }
+        .ex-right {
+          flex-shrink: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 4px;
+        }
+        .ex-volume { display: flex; align-items: baseline; gap: 1px; }
+        .ex-sets {
+          font-family: 'Roboto', sans-serif;
+          font-size: 22px;
+          font-weight: 700;
+          color: #E11D48;
+          line-height: 1;
+        }
+        .ex-x {
+          font-family: 'Roboto', sans-serif;
+          font-size: 14px;
+          color: #D1D5DB;
+          margin: 0 2px;
+        }
+        .ex-reps {
+          font-family: 'Roboto', sans-serif;
+          font-size: 13px;
+          font-weight: 400;
+          color: #6B7280;
+          line-height: 1;
+        }
+        .ex-rest {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          color: #D1D5DB;
+          letter-spacing: 0.05em;
+        }
+
+        /* SUPERSET */
+        .ss-wrap {
+          border: 1px solid #DDD6FE;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .ss-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 8px 14px;
+          background: #F5F3FF;
+          border-bottom: 1px solid #DDD6FE;
+        }
+        .ss-label {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: #6D28D9;
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .ss-pip {
+          display: inline-block;
+          width: 6px; height: 6px;
+          border-radius: 50%;
+          background: #6D28D9;
+        }
+        .ss-rounds {
+          font-family: 'Roboto', sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          color: #6D28D9;
+        }
+        .ss-ex {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 11px 14px;
+          background: #FFFFFF;
+          border-bottom: 1px solid #EDE9FE;
+        }
+        .ss-ex:last-of-type { border-bottom: none; }
+        .ss-letter {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          font-weight: 700;
+          color: #8B5CF6;
+          width: 14px;
+          flex-shrink: 0;
+        }
+        .ss-ex-name { flex: 1; font-size: 15px; font-weight: 600; color: #1F2937; }
+        .ss-reps {
+          font-family: 'Roboto', sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          color: #E11D48;
+          flex-shrink: 0;
+        }
+        .ss-coaching-note {
+          padding: 10px 14px;
+          background: #F5F3FF;
+          border-top: 1px solid #EDE9FE;
+          font-size: 13px;
+          font-weight: 400;
+          color: #6D28D9;
+          line-height: 1.6;
+        }
+        .ss-foot {
+          padding: 6px 14px;
+          background: #FAF9FF;
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          color: #C4B5FD;
+          text-align: right;
+        }
+
+        /* ABS */
+        .abs-wrap {
+          border: 1px solid #99F6E4;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .abs-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 14px;
+          background: #F0FDFA;
+          border-bottom: 1px solid #99F6E4;
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #0D9488;
+        }
+        .abs-pip {
+          display: inline-block;
+          width: 6px; height: 6px;
+          border-radius: 50%;
+          background: #0D9488;
+          flex-shrink: 0;
+        }
+        .abs-ex {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 11px 14px;
+          background: #FFFFFF;
+          border-bottom: 1px solid #CCFBF1;
+          gap: 10px;
+        }
+        .abs-ex:last-child { border-bottom: none; }
+        .abs-ex-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+        .abs-name { font-size: 15px; font-weight: 600; color: #1F2937; }
+        .abs-vol {
+          font-family: 'Roboto', sans-serif;
+          font-size: 13px;
+          font-weight: 700;
+          color: #0D9488;
+          flex-shrink: 0;
+        }
+
+        /* VERSE */
+        .verse-block {
+          margin-top: 8px;
+          padding: 7px 10px;
+          background: #FFF1F2;
+          border-left: 3px solid #E11D48;
+          border-radius: 0 6px 6px 0;
+          line-height: 1.55;
+        }
+        .verse-text {
+          font-size: 12px;
+          font-style: italic;
+          font-weight: 400;
+          color: #9CA3AF;
+        }
+        .verse-ref {
+          font-size: 11px;
+          font-style: normal;
+          font-weight: 700;
+          color: #E11D48;
+        }
+
+        /* Superset verse wrapper */
+        .ss-ex-wrap {
+          border-bottom: 1px solid #EDE9FE;
+        }
+        .ss-ex-wrap:last-of-type { border-bottom: none; }
+        .ss-ex-wrap .ss-ex { border-bottom: none; }
+        .ss-verse-row {
+          padding: 0 14px 10px 14px;
+          background: #FFFFFF;
+        }
+        .ss-verse-row .verse-block { background: #FAF9FF; border-left-color: #8B5CF6; }
+        .ss-verse-row .verse-ref { color: #6D28D9; }
+
+        /* Abs verse wrapper */
+        .abs-ex-wrap {
+          border-bottom: 1px solid #CCFBF1;
+        }
+        .abs-ex-wrap:last-child { border-bottom: none; }
+        .abs-ex-wrap .abs-ex { border-bottom: none; }
+        .abs-verse-row {
+          padding: 0 14px 10px 14px;
+          background: #FFFFFF;
+        }
+        .abs-verse-row .verse-block { background: #F0FDFA; border-left-color: #0D9488; }
+        .abs-verse-row .verse-ref { color: #0D9488; }
+
+        /* TREADMILL */
+        .tm-wrap {
+          margin: 0 16px 16px;
+          margin-left: calc(16px + env(safe-area-inset-left, 0px));
+          margin-right: calc(16px + env(safe-area-inset-right, 0px));
+          border: 1px solid #BFDBFE;
+          border-radius: 12px;
+          overflow: hidden;
+        }
+        .tm-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px 16px;
+          background: #EFF6FF;
+          border-bottom: 1px solid #BFDBFE;
+        }
+        .tm-label {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          font-weight: 700;
+          letter-spacing: 0.15em;
+          text-transform: uppercase;
+          color: #1D4ED8;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .tm-pip {
+          display: inline-block;
+          width: 6px; height: 6px;
+          border-radius: 50%;
+          background: #1D4ED8;
+        }
+        .tm-duration {
+          font-family: 'Roboto', sans-serif;
+          font-size: 14px;
+          font-weight: 700;
+          color: #1D4ED8;
+        }
+        .tm-stats { display: flex; background: #FFFFFF; border-bottom: 1px solid #BFDBFE; }
+        .tm-stat {
+          flex: 1;
+          padding: 12px 14px;
+          border-right: 1px solid #BFDBFE;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        .tm-stat:last-child { border-right: none; }
+        .tm-val {
+          font-family: 'Roboto', sans-serif;
+          font-size: 24px;
+          font-weight: 700;
+          color: #1D4ED8;
+          line-height: 1;
+        }
+        .tm-lbl {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          color: #93C5FD;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          margin-top: 4px;
+        }
+        .tm-ramp { background: #F8FAFF; padding: 12px 16px; }
+        .tm-ramp-title {
+          font-family: 'Roboto', sans-serif;
+          font-size: 8px;
+          font-weight: 700;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #BFDBFE;
+          margin-bottom: 8px;
+        }
+        .tm-ramp-rows { display: flex; flex-direction: column; gap: 5px; }
+        .tm-ramp-row { display: flex; gap: 12px; align-items: baseline; }
+        .tm-week {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          font-weight: 700;
+          color: #93C5FD;
+          width: 72px;
+          flex-shrink: 0;
+        }
+        .tm-detail {
+          font-family: 'Roboto', sans-serif;
+          font-size: 9px;
+          color: #93C5FD;
+        }
+        .tm-target .tm-week,
+        .tm-target .tm-detail { color: #1D4ED8; font-weight: 700; }
+
+        /* FOOTER */
+        .footnote {
+          margin: 0 16px;
+          margin-left: calc(16px + env(safe-area-inset-left, 0px));
+          margin-right: calc(16px + env(safe-area-inset-right, 0px));
+          padding: 14px 16px;
+          background: #FFFFFF;
+          border: 1px solid #E5E7EB;
+          border-radius: 12px;
+          font-size: 13px;
+          color: #9CA3AF;
+          line-height: 1.8;
+        }
+        .fn-title {
+          font-size: 9px;
+          font-weight: 700;
+          font-family: 'Roboto', sans-serif;
+          color: #6B7280;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          display: block;
+          margin-bottom: 6px;
+        }
+      `}</style>
+
+      {/* Hero */}
+      <div className="hero">
+        <div className="hero-eyebrow">● Beginner · Strength · Toning</div>
+        <div className="hero-sub">Training Plan</div>
+        <div className="hero-title">3–4 <span>Day</span></div>
+        <div className="stat-grid">
+          {[{ val: "25", lbl: "Age" }, { val: "3–4×", lbl: "Per week" }, { val: "20min", lbl: "Lifting" }, { val: "+30min", lbl: "Cardio" }].map(s => (
+            <div key={s.lbl} className="stat-cell">
+              <div className="stat-val">{s.val}</div>
+              <div className="stat-lbl">{s.lbl}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="tabs">
+        {trainingPlan.map((d, i) => (
+          <div key={d.id} className={`tab${i === activeDay ? " active" : ""}`} onClick={() => setActiveDay(i)}>
+            <div className="tab-label">{d.day}</div>
+            <div className="tab-name">
+              {d.label}
+              {d.optional && <span className="optional-pip" />}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Day Header */}
+      <div className="day-header">
+        <div className="day-badge">
+          <span className="day-num-label">{day.day}</span>
+          {day.optional && <span className="optional-badge">Optional</span>}
+        </div>
+        <div className="day-title">{day.label}</div>
+        <div className="day-goal">{day.goal}</div>
+        <div className="focus-chips">
+          {day.focus.map(f => {
+            const c = focusColors[f] || { text: "#6B7280", bg: "#F9FAFB", border: "#E5E7EB" };
+            return (
+              <span key={f} className="chip" style={{ background: c.bg, color: c.text, border: `1px solid ${c.border}` }}>
+                {f}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Exercises */}
+      <div className="ex-list">
+        <div className="weights-note">
+          ⚡ Start at 8–15 lb DBs. Add 2–5 lbs when 12 reps feel easy. Tap ▶ Tutorial on any exercise to watch how it's done.
+        </div>
+        {day.items.map((item, idx) => {
+          if (item.type === "exercise") return <ExerciseRow key={idx} item={item} />;
+          if (item.type === "superset") return <SupersetRow key={idx} item={item} />;
+          if (item.type === "abs") return <AbsBlock key={idx} item={item} />;
+          return null;
+        })}
+      </div>
+
+      <div style={{ height: 16 }} />
+
+      {/* Treadmill */}
+      <TreadmillBlock />
+
+      {/* Footer */}
+      <div className="footnote">
+        <span className="fn-title">Coaching Notes</span>
+        Warm-up: 2–3 min of arm circles, hip rotations, and bodyweight squats before lifting.
+        No warm-up sets needed — start weights are light enough that first sets serve as the warm-up.
+        Abs: core exercises build strength and stability from the inside out — consistency is what creates visible definition.
+        Progression: when 12 reps feel easy for 2 sessions in a row, increase by 5 lbs.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<BeginnerPlan />);
+
+  </script>
+</body>
+</html>
